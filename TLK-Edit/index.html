@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLK-Edit: Efficient Ultra-Resolution Video Editing Beyond Training Resolution</title>
+<meta name="claude:search" content="Research project page for TLK-Edit, a method for instruction-based video editing at native 4K. Visitors watch a speed race against a full-attention baseline, drag before/after sliders over edited 4K clips with native-resolution crops, and compare methods side by side. It reads like an academic paper homepage with results, method diagram, ablation and BibTeX.">
+<meta name="description" content="TLK-Edit edits native 4K video with an editor trained only on 540p and 1080p pairs, 37.9x faster than full-attention Wan 2.2-5B.">
+<meta property="og:title" content="TLK-Edit: Efficient Ultra-Resolution Video Editing Beyond Training Resolution">
+<meta property="og:description" content="Native 4K instruction-based video editing, trained without 4K data.">
+<meta property="og:image" content="https://ziyang1106.github.io/TLK-Edit/media/speed_race.jpg">
+<meta property="og:url" content="https://ziyang1106.github.io/TLK-Edit/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="head">
+  <h1><span class="brand">TLK-Edit</span>: Efficient Ultra-Resolution Video Editing <br class="wide">Beyond Training Resolution</h1>
+  <p class="authors">
+    <span><a href="https://ziyang1106.github.io" target="_blank" rel="noopener">Ziyang Mai</a><sup>1*</sup></span>
+    <span><a href="https://yijunmaverick.github.io" target="_blank" rel="noopener">Yijun Li</a><sup>2&dagger;</sup></span>
+    <span><a href="https://yifanfanfanfan.github.io" target="_blank" rel="noopener">Yifan Gong</a><sup>2</sup></span>
+    <span><a href="https://sites.google.com/view/sooyekim" target="_blank" rel="noopener">Soo Ye Kim</a><sup>2</sup></span>
+    <span><a href="https://chongjiange.github.io" target="_blank" rel="noopener">Chongjian Ge</a><sup>2</sup></span>
+    <span><a href="https://wfchen-umich.github.io" target="_blank" rel="noopener">Weifeng Chen</a><sup>2</sup></span>
+    <span><a href="https://yzhouas.github.io" target="_blank" rel="noopener">Yuqian Zhou</a><sup>2</sup></span>
+    <span><a href="https://research.adobe.com/person/yan-kang/" target="_blank" rel="noopener">Yan Kang</a><sup>2</sup></span>
+    <span><a href="https://research.adobe.com/person/zhe-lin/" target="_blank" rel="noopener">Zhe Lin</a><sup>2</sup></span>
+    <span><a href="https://yuwingtai.github.io" target="_blank" rel="noopener">Yu-Wing Tai</a><sup>1</sup></span>
+  </p>
+  <p class="affil"><span><sup>1</sup>Dartmouth College</span><span><sup>2</sup>Adobe Research</span></p>
+  <p class="notes"><span>*Work done during an internship at Adobe</span><span>&dagger;Project lead</span></p>
+  <nav class="links">
+    <span class="btn is-pending" title="Coming soon">Paper (arXiv) · soon</span>
+    <span class="btn is-pending" title="Coming soon">Code · soon</span>
+    <a class="btn" href="#gallery">Videos</a>
+    <a class="btn" href="#results">Results</a>
+    <a class="btn" href="#bibtex">BibTeX</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="teaser">
+  <video src="media/speed_race.mp4" poster="media/speed_race.jpg" autoplay muted loop playsinline preload="auto" aria-label="4K speed race on one B200 GPU: Wan 2.2-5B with full attention needs 4238.3 s per 49-frame 4K video, TLK-Edit needs 111.9 s"></video>
+  <p class="hint">Same 4K clip and GPU for both lanes. End-to-end runtimes as measured in the paper (50 denoising steps, VAE encoding and decoding included; ours includes both passes). The clock is sped up; after its first edit, TLK-Edit keeps editing further videos back to back.</p>
+</section>
+
+<section class="hero">
+  <div class="slider" id="hero-slider"></div>
+  <p class="prompt-line"><span id="hero-prompt"></span></p>
+  <div class="cropwrap">
+    <div class="crop-labels"><span>Input · native 4K crop</span><span>TLK-Edit · native 4K crop</span></div>
+    <video id="hero-crop" class="lazy" muted loop playsinline preload="none"></video>
+  </div>
+  <p class="hint">Drag the divider to compare the input (left) with our edit (right). The strip below is a 960&times;540 region cut from the 3840&times;2160 frames, not resampled.</p>
+</section>
+
+<section class="facts">
+  <div><b>3840&times;2160</b><span>native 4K editing, 49 frames per clip</span></div>
+  <div><b>No 4K training data</b><span>trained only on 540p and 1080p editing pairs</span></div>
+  <div><b>111.87 s</b><span>per 4K clip on one B200 GPU, <em>37.9&times;</em> faster than Wan 2.2-5B</span></div>
+</section>
+
+<section class="abstract narrow">
+  <h2>Abstract</h2>
+  <p>Instruction-based video editing remains difficult to scale beyond training resolutions. High-resolution paired editing data are scarce, while directly applying existing editors to 4K videos incurs substantial computation and can degrade editing quality. We introduce <b>TLK-Edit</b>, a video editor that transfers editing capabilities learned at conventional resolutions to native 4K videos. Our design combines <b>resolution-consistent local interactions</b> with <b>low-resolution editing guidance</b> to support transfer beyond the training resolution. Built on a predominantly linear-attention diffusion transformer, TLK-Edit introduces a <b>Transferable Locality Kernel (TLK)</b>. TLK constrains interactions within the target and with its aligned source to fixed spatiotemporal neighborhoods, keeping the per-token interaction range and attention cost constant across resolutions. To coordinate changes across the video, a shared-weight, two-pass procedure first generates a low-resolution edited preview and then uses it as global guidance for full-resolution editing. Trained only on 540p and 1080p editing pairs, TLK-Edit outperforms existing editors in editing quality on our native 4K benchmark, TLK-4K Bench. On a single NVIDIA B200 GPU, TLK-Edit edits a 49-frame 4K video in 111.87 seconds, achieving a 37.9&times; speedup over the full-attention Wan 2.2-5B baseline.</p>
+</section>
+
+<section id="gallery">
+  <h2>Native 4K results</h2>
+  <p class="sub">Every clip below is edited directly at 3840&times;2160. Drag each divider; the strip under each video is a native-resolution crop (input | ours), not resampled.</p>
+  <div id="gallery-list"></div>
+</section>
+
+<section id="compare">
+  <h2>Comparison at 4K</h2>
+  <p class="sub">All methods output 3840&times;2160 from the same input. <b>Direct 4K</b>: the editor is run on the 4K input. <b>+ VSR</b>: edit at the editor's native low resolution, then upscale with FlashVSR+. <i>Ours preview + VSR</i> replaces our 4K pass with VSR.</p>
+  <div class="chips" id="compare-chips"></div>
+  <p class="prompt-line"><span id="compare-prompt"></span></p>
+  <div class="cmp" id="cmp-full"><video muted loop playsinline preload="auto"></video><div class="cmp-labels"></div></div>
+  <p class="cmp-cap">Native-resolution crop of the yellow box (480&times;270 pixels from each 3840&times;2160 output)</p>
+  <div class="cmp" id="cmp-crop"><video muted loop playsinline preload="auto"></video><div class="cmp-labels"></div></div>
+</section>
+
+<!-- results:begin (generated by build/make_tables.py) -->
+<section id="results">
+  <h2>Quantitative results</h2>
+  <p class="sub"><b>Bold</b>: best; <u>underlined</u>: second best. VLM scores are rated from 0 to 9 by GPT-6.1 Sol.</p>
+  <h3 class="tbl-h">TLK-4K Bench: native 4K editing</h3>
+  <div class="tblwrap"><table class="res">
+    <thead><tr><th rowspan="2">Method</th><th colspan="7">Editing (VLM score &uarr;)</th><th colspan="3">Detail and consistency (&darr;)</th></tr><tr><th>Avg.</th><th>Add</th><th>Remove</th><th>Style</th><th>Material</th><th>Weather</th><th>BG</th><th>Src LPIPS</th><th>MUSIQ Gap</th><th>Warp Error<br>(&times;10<sup>&minus;3</sup>)</th></tr></thead>
+    <tbody>
+      <tr class="grp"><th colspan="11">Run at 4K</th></tr>
+      <tr><th>Editto</th><td colspan="10" class="oom">out of memory on one 80 GB GPU</td></tr>
+      <tr><th>LIVEditor</th><td colspan="10" class="oom">out of memory on one 80 GB GPU</td></tr>
+      <tr><th>Kiwi-Edit</th><td>4.22</td><td>1.26</td><td>4.81</td><td>3.79</td><td>6.51</td><td><u>6.19</u></td><td>2.75</td><td>0.072</td><td><u>3.56</u></td><td><u>12.98</u></td></tr>
+      <tr><th>Lucy Edit Dev</th><td>2.11</td><td>1.98</td><td>0.30</td><td>0.11</td><td>1.46</td><td>4.31</td><td>4.51</td><td><b>0.041</b></td><td>4.03</td><td><b>12.74</b></td></tr>
+      <tr class="grp"><th colspan="11">Low-res edit + VSR</th></tr>
+      <tr><th>Editto + VSR</th><td>4.44</td><td>3.23</td><td>1.24</td><td><u>7.56</u></td><td>6.51</td><td>3.76</td><td>4.36</td><td>0.116</td><td>16.51</td><td>14.23</td></tr>
+      <tr><th>LIVEditor + VSR</th><td>4.97</td><td>5.19</td><td>0.35</td><td>7.49</td><td>6.50</td><td>4.65</td><td>5.62</td><td>0.114</td><td>16.79</td><td>17.98</td></tr>
+      <tr><th>Kiwi-Edit + VSR</th><td>5.45</td><td>5.31</td><td>3.38</td><td>5.54</td><td><u>6.92</u></td><td>5.10</td><td>6.46</td><td>0.117</td><td>15.02</td><td>19.66</td></tr>
+      <tr><th>Lucy Edit Dev + VSR</th><td>2.65</td><td>4.10</td><td>0.00</td><td>0.15</td><td>1.27</td><td>4.80</td><td>5.55</td><td>0.107</td><td>15.81</td><td>17.57</td></tr>
+      <tr><th>Ours (preview) + VSR</th><td><u>6.62</u></td><td><b>6.03</b></td><td><u>6.92</u></td><td>6.74</td><td>6.89</td><td>5.94</td><td><b>7.21</b></td><td>0.132</td><td>12.80</td><td>14.71</td></tr>
+      <tr class="grp"><th colspan="11">Two-pass</th></tr>
+      <tr class="ours"><th><b>Ours</b></th><td><b>7.34</b></td><td><u>6.01</u></td><td><b>8.31</b></td><td><b>8.56</b></td><td><b>7.74</b></td><td><b>6.40</b></td><td><u>7.04</u></td><td><u>0.064</u></td><td><b>2.39</b></td><td>13.04</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">120 native 4K clips, 20 per edit type (BG: background). VSR: upscaled to 4K with FlashVSR. <i>Ours (preview) + VSR</i> and <i>Ours</i> share the same preview. Src LPIPS measures the distance to the source in unedited regions; Lucy Edit Dev is lowest there because it often returns the source nearly unchanged.</p>
+  <h3 class="tbl-h">EditVerseBench: conventional resolution</h3>
+  <div class="tblwrap"><table class="res">
+    <thead><tr><th rowspan="2">Method</th><th rowspan="2">Params</th><th>Editing</th><th>Quality</th><th colspan="2">Text align.</th><th colspan="2">Temporal</th></tr><tr><th>VLM</th><th>Pick</th><th>Frame</th><th>Video</th><th>CLIP</th><th>DINO</th></tr></thead>
+    <tbody>
+      <tr><th>Editto</th><td>17.3B</td><td>3.90</td><td>19.08</td><td>23.32</td><td>18.64</td><td><u>98.86</u></td><td><u>98.72</u></td></tr>
+      <tr><th>LIVEditor</th><td>14.3B</td><td>4.42</td><td>19.51</td><td>26.22</td><td>21.54</td><td>98.62</td><td>98.54</td></tr>
+      <tr><th>Kiwi-Edit</th><td>5.0B</td><td><u>5.17</u></td><td><u>19.69</u></td><td><b>27.80</b></td><td><b>24.45</b></td><td>98.58</td><td>98.53</td></tr>
+      <tr><th>Lucy Edit Dev</th><td>5.0B</td><td>3.85</td><td>18.96</td><td>23.63</td><td>20.94</td><td>98.10</td><td>97.74</td></tr>
+      <tr class="ours"><th><b>Ours</b></th><td>5.0B</td><td><b>7.13</b></td><td><b>19.78</b></td><td><u>26.95</u></td><td><u>23.49</u></td><td><b>99.17</b></td><td><b>99.12</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">Open-source editors on the 60 editing pairs from the six categories that match TLK-4K Bench. Higher is better for all metrics. Params counts the denoising network only.</p>
+</section>
+<!-- results:end -->
+
+<section id="speed">
+  <h2>Efficiency</h2>
+  <img class="figure" src="static/speed.svg" alt="Runtime comparison: Wan 2.2-5B 4,238 s, Lucy 1,203 s, SANA 490 s, TLK-Edit 111.9 s for a 49-frame 4K video">
+  <p class="cap narrow">(a) End-to-end runtime for a 49-frame 4K video, including VAE encoding, Transformer inference, and decoding; ours includes both passes and low-resolution source encoding. (b) Mean time per Transformer layer for one conditional 4K forward pass. (c) Average attention FLOPs per layer across video resolutions. Single B200 GPU, 50 denoising steps, four ~5B models.</p>
+</section>
+
+<section id="method">
+  <h2>Method</h2>
+  <img class="figure" src="static/flow.png" alt="TLK-Edit pipeline: a preview pass at low resolution, then a full-resolution pass guided by the preview latent, with shared weights">
+  <div class="cols narrow">
+    <div><h3>Transferable Locality Kernel</h3><p>Target tokens interact only with fixed spatiotemporal neighborhoods of the target and of the aligned source, so the per-token interaction range and attention cost stay the same at 540p, 1080p and 4K.</p></div>
+    <div><h3>Two-pass editing</h3><p>The same weights first edit a low-resolution copy of the video. This preview then guides the full-resolution pass, keeping distant regions of the 4K frame consistent.</p></div>
+    <div><h3>No 4K pairs</h3><p>Each training step samples one task: 540p, 1080p, or 1080p guided by a downsampled, noised ground truth as the preview. The model learns to follow the preview without ever seeing 4K data.</p></div>
+  </div>
+</section>
+
+<section id="ablation">
+  <h2>Ablation</h2>
+  <p class="sub">Variants retrained on the same object-removal subset with an identical schedule, evaluated on 50 native 4K removal clips. All variants edit well at 1080p, a resolution seen in training; the transfer to 4K succeeds only when TLK and the preview pass are combined.</p>
+  <div class="abl-row">
+    <figure><img src="static/abl_a_input.jpg" alt="Input: a man in a green suit in front of a building" loading="lazy"><figcaption>(a) Input</figcaption></figure>
+    <figure><img src="static/abl_b_nopreview.jpg" alt="Without the preview pass: the man's legs remain" loading="lazy"><figcaption>(b) w/o preview pass</figcaption></figure>
+    <figure><img src="static/abl_c_notlk.jpg" alt="Without TLK: the man is gone but the whole frame is blurry" loading="lazy"><figcaption>(c) w/o TLK</figcaption></figure>
+    <figure class="ours"><img src="static/abl_d_ours.jpg" alt="Ours: the man is removed and the scene stays sharp" loading="lazy"><figcaption>(d) Ours</figcaption></figure>
+  </div>
+  <p class="cap narrow">&ldquo;Remove the man in the green suit.&rdquo; (b) Without the preview pass, part of the body remains (blue box). (c) Without TLK, the whole frame becomes blurry. (d) Our full model removes the whole person while preserving the detail of the source.</p>
+<!-- ablation-table:begin (generated by build/make_tables.py) -->
+  <div class="tblwrap"><table class="res">
+    <thead><tr><th>Variant</th><th>VLM at 1080p &uarr;</th><th>VLM at 4K &uarr;</th><th>Src LPIPS &darr;</th><th>Warp Error (&times;10<sup>&minus;3</sup>) &darr;</th></tr></thead>
+    <tbody>
+      <tr class="ours"><th><b>Full model</b></th><td>8.15</td><td>8.34</td><td>0.076</td><td>12.62</td></tr>
+      <tr><th>w/o TLK</th><td>8.03 <small>−0.12</small></td><td>3.82 <small>−4.52</small></td><td>0.251 <small>+0.175</small></td><td>13.91 <small>+1.29</small></td></tr>
+      <tr><th>w/o preview pass</th><td>8.09 <small>−0.06</small></td><td>5.19 <small>−3.15</small></td><td>0.084 <small>+0.008</small></td><td>13.27 <small>+0.65</small></td></tr>
+      <tr><th>w/o guidance box</th><td>8.15 <small>0.00</small></td><td>7.92 <small>−0.42</small></td><td>0.172 <small>+0.096</small></td><td>27.88 <small>+15.26</small></td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap narrow">Small numbers: change relative to the full model. The variant without the guidance box is the full model reading the entire preview at inference, without retraining.</p>
+<!-- ablation-table:end -->
+  <h3 class="abl-h">The full-resolution pass corrects local errors of the preview</h3>
+  <img class="figure abl-tp" src="static/two_pass.jpg" alt="Source, 544p preview and 4K output for a pixel-art edit; the preview distorts the lettering of THE MANHATTAN ROOM, the 4K output restores it" loading="lazy">
+  <p class="cap abl-tp-cap">The preview (middle) distorts the lettering. The 4K output (right) restores it in agreement with the source.</p>
+</section>
+
+<section id="bibtex" class="narrow">
+  <h2>BibTeX</h2>
+  <div class="bib"><button id="copy-bib" type="button">Copy</button><pre id="bib-text">@article{mai2026tlkedit,
+  title   = {{TLK-Edit}: Efficient Ultra-Resolution Video Editing Beyond Training Resolution},
+  author  = {Mai, Ziyang and Li, Yijun and Gong, Yifan and Kim, Soo Ye and Ge, Chongjian and
+             Chen, Weifeng and Zhou, Yuqian and Kang, Yan and Lin, Zhe and Tai, Yu-Wing},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre></div>
+</section>
+
+</main>
+
+<footer>Videos are compressed for the web. Crops are cut from the original 3840&times;2160 outputs.</footer>
+
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

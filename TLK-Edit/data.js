@@ -60,8 +60,8 @@ window.TLK_DATA = {
    "cat": "weather",
    "prompt": "Bring a heavy snowstorm that covers the camels and the ground in snow.",
    "box": [
-    1640,
-    1760,
+    2000,
+    640,
     640,
     360
    ]

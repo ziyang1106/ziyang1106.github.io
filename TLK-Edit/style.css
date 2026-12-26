@@ -145,3 +145,10 @@ main > section.teaser { margin-top: 28px; max-width: 1440px; }
 .res .oom { color: var(--muted); font-style: italic; }
 .res .ours > * { background: var(--accent-soft); }
 .res small { color: var(--muted); font-size: .76rem; }
+/* affiliation logos */
+.affil.logos { flex-wrap: wrap; align-items: center; gap: 12px 44px; margin: 18px 0 16px; }
+.logos span { position: relative; display: block; }
+.logos sup { position: absolute; right: 100%; top: -5px; margin: 0 5px 0 0; font-size: .8em; line-height: 1; }
+.logos img { display: block; width: auto; }
+.logos .lg-d { height: 22px; }
+.logos .lg-a { height: 32px; }
